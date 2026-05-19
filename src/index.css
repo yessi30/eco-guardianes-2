@@ -1,0 +1,105 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Baloo+2:wght@400;500;600;700;800&display=swap');
+
+@layer base {
+  :root {
+    --background: 120 40% 95%;
+    --foreground: 150 30% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 150 30% 15%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 150 30% 15%;
+    --primary: 145 60% 40%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 45 90% 55%;
+    --secondary-foreground: 30 60% 20%;
+    --muted: 120 20% 90%;
+    --muted-foreground: 150 10% 40%;
+    --accent: 200 70% 50%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 120 20% 80%;
+    --input: 120 20% 85%;
+    --ring: 145 60% 40%;
+    --radius: 1rem;
+
+    --bin-organic: 25 60% 35%;
+    --bin-plastic: 50 90% 50%;
+    --bin-glass: 145 60% 35%;
+    --bin-paper: 215 60% 55%;
+    --bin-metal: 0 0% 55%;
+
+    --game-bg: 120 35% 92%;
+    --game-header: 145 55% 35%;
+    --game-gold: 45 100% 50%;
+    --game-success: 145 70% 45%;
+    --game-error: 0 75% 55%;
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Fredoka', sans-serif;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Baloo 2', cursive;
+  }
+}
+
+@layer components {
+  .game-button {
+    @apply px-8 py-3 rounded-full font-bold text-lg uppercase tracking-wide
+      border-4 transition-all duration-200 cursor-pointer
+      hover:scale-105 active:scale-95;
+    background: linear-gradient(180deg, hsl(80, 80%, 55%) 0%, hsl(120, 60%, 40%) 100%);
+    border-color: hsl(30, 80%, 45%);
+    color: white;
+    text-shadow: 1px 2px 2px rgba(0,0,0,0.3);
+    box-shadow: 0 4px 0 hsl(30, 70%, 35%), 0 6px 12px rgba(0,0,0,0.2);
+  }
+  .game-button:hover {
+    box-shadow: 0 2px 0 hsl(30, 70%, 35%), 0 4px 8px rgba(0,0,0,0.2);
+  }
+
+  .game-button-secondary {
+    @apply px-6 py-2 rounded-full font-bold text-base uppercase tracking-wide
+      border-4 transition-all duration-200 cursor-pointer
+      hover:scale-105 active:scale-95;
+    background: linear-gradient(180deg, hsl(35, 90%, 60%) 0%, hsl(25, 80%, 50%) 100%);
+    border-color: hsl(20, 70%, 35%);
+    color: white;
+    text-shadow: 1px 2px 2px rgba(0,0,0,0.3);
+    box-shadow: 0 3px 0 hsl(20, 60%, 30%), 0 5px 10px rgba(0,0,0,0.15);
+  }
+
+  .score-badge {
+    @apply inline-flex items-center gap-2 px-5 py-2 rounded-full font-bold text-xl;
+    background: hsl(var(--game-gold));
+    color: hsl(30, 60%, 15%);
+    box-shadow: 0 3px 0 hsl(40, 80%, 35%), 0 4px 10px rgba(0,0,0,0.2);
+  }
+
+  .modal-board {
+    @apply rounded-2xl p-8 max-w-2xl w-full mx-4;
+    background: white;
+    border: 4px solid hsl(300, 30%, 40%);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  }
+}
