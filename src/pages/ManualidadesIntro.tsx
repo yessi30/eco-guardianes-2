@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 
 const manualidadesBg = new URL('../assets/fondo manualidades.png', import.meta.url).href;
@@ -11,7 +11,21 @@ const infoSlides = [infoManualidades1, infoManualidades2, infoManualidades3];
 
 const ManualidadesIntro = () => {
   const navigate = useNavigate();
-  const [slideIndex, setSlideIndex] = useState(0);
+  const [searchParams] = useSearchParams();
+  const [slideIndex, setSlideIndex] = useState(() => {
+    const slideParam = searchParams.get('slide');
+
+    if (slideParam === 'last') {
+      return infoSlides.length - 1;
+    }
+
+    const parsedSlide = Number(slideParam);
+    if (Number.isInteger(parsedSlide) && parsedSlide >= 1 && parsedSlide <= infoSlides.length) {
+      return parsedSlide - 1;
+    }
+
+    return 0;
+  });
   const slide = infoSlides[slideIndex];
 
   return (
@@ -24,8 +38,11 @@ const ManualidadesIntro = () => {
         backgroundRepeat: 'no-repeat',
       }}
     >
-      <button onClick={() => navigate('/map')} className="absolute top-4 left-4 z-20 w-12 h-12 rounded-full flex items-center justify-center"
-        style={{ background: 'hsl(var(--game-success))', color: 'white' }}>
+      <button
+        onClick={() => navigate('/map')}
+        className="absolute top-4 left-4 z-20 w-12 h-12 rounded-full flex items-center justify-center"
+        style={{ background: 'hsl(var(--game-success))', color: 'white' }}
+      >
         <ArrowLeft className="w-6 h-6" />
       </button>
 
@@ -42,17 +59,30 @@ const ManualidadesIntro = () => {
       </div>
 
       <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex justify-center gap-4 px-4 py-2 rounded-xl bg-transparent">
-        {slideIndex > 0 && (
-          <button onClick={() => setSlideIndex(i => i - 1)} className="game-button-secondary text-base md:text-lg px-6 py-2">
-            REGRESAR
+        {slideIndex > 0 ? (
+          <button
+            type="button"
+            onClick={() => setSlideIndex((prevIndex) => prevIndex - 1)}
+            className="game-button-secondary text-base md:text-lg px-6 py-2"
+          >
+            Regresar
           </button>
-        )}
+        ) : null}
+
         {slideIndex < infoSlides.length - 1 ? (
-          <button onClick={() => setSlideIndex(i => i + 1)} className="game-button text-base md:text-lg px-6 py-2">
-            CONTINUAR
+          <button
+            type="button"
+            onClick={() => setSlideIndex((prevIndex) => prevIndex + 1)}
+            className="game-button text-base md:text-lg px-6 py-2"
+          >
+            Continuar
           </button>
         ) : (
-          <button onClick={() => navigate('/game/manualidades/play')} className="game-button text-base md:text-lg px-6 py-2">
+          <button
+            type="button"
+            onClick={() => navigate('/game/manualidades/play')}
+            className="game-button text-base md:text-lg px-6 py-2"
+          >
             ¡JUGAR!
           </button>
         )}

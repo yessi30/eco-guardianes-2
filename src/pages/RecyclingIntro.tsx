@@ -48,19 +48,32 @@ const RecyclingIntro = () => {
       </div>
 
       <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex justify-center gap-4 px-4 py-2 rounded-xl bg-transparent">
-        {slideIndex > 0 && (
-            <button onClick={() => setSlideIndex(i => i - 1)} className="game-button-secondary text-base md:text-lg px-6 py-2">
-              REGRESAR
-            </button>
-        )}
+        {slideIndex > 0 ? (
+          <button
+            type="button"
+            onClick={() => setSlideIndex((prevIndex) => prevIndex - 1)}
+            className="game-button-secondary text-base md:text-lg px-6 py-2"
+          >
+            Regresar
+          </button>
+        ) : null}
+
         {slideIndex < infoSlides.length - 1 ? (
-            <button onClick={() => setSlideIndex(i => i + 1)} className="game-button text-base md:text-lg px-6 py-2">
-              CONTINUAR
-            </button>
+          <button
+            type="button"
+            onClick={() => setSlideIndex((prevIndex) => prevIndex + 1)}
+            className="game-button text-base md:text-lg px-6 py-2"
+          >
+            Continuar
+          </button>
         ) : (
-            <button onClick={() => navigate('/game/reciclaje/play')} className="game-button text-base md:text-lg px-6 py-2">
-              ¡JUGAR!
-            </button>
+          <button
+            type="button"
+            onClick={() => navigate('/game/reciclaje/play')}
+            className="game-button text-base md:text-lg px-6 py-2"
+          >
+            ¡JUGAR!
+          </button>
         )}
       </div>
     </div>

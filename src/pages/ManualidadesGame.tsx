@@ -13,6 +13,7 @@ import tutorialPortaColores2Img from '@/assets/Tutorial porta colores 2.png';
 import tutorialPortaColores3Img from '@/assets/Tutorial porta colores 3.png';
 import tutorialPortaColores4Img from '@/assets/Tutorial porta colores 4.png';
 import tutorialPortaColores5Img from '@/assets/Tutorial porta colores 5.png';
+import { ArrowLeft } from 'lucide-react';
 const TUTORIAL_MACETA1_STEPS = [
   tutorialMaceta1Img,
   tutorialMaceta2Img,
@@ -39,7 +40,6 @@ const TUTORIAL_PORTA_COLORES_STEPS = [
 
 type TutorialMode = 'normal' | 'color' | 'maceta1' | 'maceta2' | 'portaColores';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
 import utilesImg from '@/assets/utiles 2.png';
 import basuraReciclajeImg from '@/assets/basura reciclaje 2.png';
 import React, { useState, useEffect, useRef } from 'react';
@@ -68,7 +68,6 @@ import portaColoresImg from '@/assets/porta colores.png';
 import macetaImg from '@/assets/maceta 1.png';
 import maceta2Img from '@/assets/maceta 2.png';
 import maceta1Img from '@/assets/maceta 1.png';
-import ventanaIdeasImg from '@/assets/ventana ideas.png';
 import utilesEscolaresImg from '@/assets/Utiles Escolares.png';
 import ventanaUtilesEscolaresImg from '@/assets/ventana Utiles Escolares.png';
 import tutorialMariposaParte1Img from '@/assets/tutorial mariposa 2 parte 1.png';
@@ -194,7 +193,6 @@ type MariposaTutorialMode = 'normal' | 'color';
 const ManualidadesGame = () => {
   const navigate = useNavigate();
   const [showReciclajeModal, setShowReciclajeModal] = useState(false);
-  const [showTutorialModal, setShowTutorialModal] = useState(false);
   const [showBotellaMesa, setShowBotellaMesa] = useState(false);
   const [showUtilesModal, setShowUtilesModal] = useState(false);
   const [showCdMesa, setShowCdMesa] = useState(false);
@@ -460,7 +458,6 @@ const ManualidadesGame = () => {
 
   const resetMesaYVolverInicioManualidades = () => {
     setShowReciclajeModal(false);
-    setShowTutorialModal(false);
     setShowUtilesModal(false);
     setShowMariposaTutorialModal(false);
     setMariposaTutorialStep(0);
@@ -511,7 +508,6 @@ const ManualidadesGame = () => {
   const openMariposaTutorial = (mode: TutorialMode) => {
     setMariposaTutorialMode(mode);
     setMariposaTutorialStep(0);
-    setShowTutorialModal(false);
     setShowUtilesModal(false);
     setShowReciclajeModal(false);
     setShowMariposaTutorialModal(true);
@@ -587,15 +583,11 @@ const ManualidadesGame = () => {
       style={{ backgroundImage: `url(${manualidadesBg})` }}
     >
       <audio ref={audioRef} src={musicaManualidades} loop autoPlay style={{ display: 'none' }} />
-      {/* Botón para volver al intro con estilo consistente */}
+
       <button
-        onClick={resetMesaYVolverInicioManualidades}
-        className="absolute top-4 left-4 z-50 w-12 h-12 rounded-full flex items-center justify-center shadow-lg shrink-0"
-        style={{
-          background: 'linear-gradient(180deg, hsl(30,90%,55%), hsl(30,80%,40%))',
-          color: 'white',
-          border: '3px solid hsl(30,70%,30%)'
-        }}
+        onClick={() => navigate('/game/manualidades/intro?slide=last')}
+        className="absolute top-4 left-4 z-50 w-12 h-12 rounded-full flex items-center justify-center font-extrabold text-base md:text-lg transition-transform hover:scale-105 bg-green-600 text-white border-2 border-green-800 shadow-lg"
+        style={{ fontFamily: "'Comic Sans MS', cursive" }}
       >
         <ArrowLeft className="w-6 h-6" />
       </button>
@@ -660,9 +652,21 @@ const ManualidadesGame = () => {
       </div>
 
       {/* Decoración superior junto a la pizarra */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 z-10 flex items-start justify-center gap-6 w-full pt-8">
-        <div className="flex flex-col items-center justify-center gap-3 md:gap-4">
-          <div className="pointer-events-auto flex items-start justify-center gap-8 md:gap-10">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 z-10 flex items-start justify-center gap-6 w-full pt-4 md:pt-2">
+        <div className="flex flex-col items-center justify-center gap-2 md:gap-3">
+          <div
+            className="pointer-events-none px-4 py-1 rounded-full text-center text-base md:text-lg font-extrabold tracking-wide"
+            style={{
+              background: 'rgba(255, 244, 204, 0.92)',
+              color: 'hsl(28, 72%, 26%)',
+              border: '3px solid hsl(30, 60%, 38%)',
+              boxShadow: '0 6px 16px rgba(0,0,0,0.18)',
+              fontFamily: "'Comic Sans MS', cursive",
+            }}
+          >
+            Ideas manualidades
+          </div>
+          <div className="pointer-events-auto flex items-start justify-center gap-6 md:gap-8">
             <button
               className="bg-transparent p-0 m-0 border-none transition-transform hover:scale-105 disabled:opacity-40 disabled:cursor-not-allowed"
               onClick={() => openMariposaTutorial('normal')}
@@ -685,7 +689,7 @@ const ManualidadesGame = () => {
               <img src={portaColoresImg} alt="Porta colores" className="w-32 md:w-36 h-auto object-contain drop-shadow-lg" draggable={false} />
             </button>
           </div>
-          <div className="pointer-events-auto flex items-start justify-center gap-8 md:gap-10 translate-x-20 md:translate-x-24">
+          <div className="pointer-events-auto flex items-start justify-center gap-6 md:gap-8 translate-x-20 md:translate-x-24 -translate-y-4 md:-translate-y-5">
             <button
               className="bg-transparent p-0 m-0 border-none transition-transform hover:scale-105 disabled:opacity-40 disabled:cursor-not-allowed"
               onClick={() => openMariposaTutorial('maceta1')}
@@ -702,188 +706,90 @@ const ManualidadesGame = () => {
             </button>
           </div>
         </div>
-        <button
-          onClick={() => setShowTutorialModal(true)}
-          className="pointer-events-auto px-5 py-2 rounded-xl font-extrabold text-sm md:text-base transition-transform hover:scale-105"
-          style={{ background: 'hsl(48,95%,55%)', color: 'hsl(0,0%,10%)', border: '3px solid hsl(30,70%,35%)', fontFamily: "'Comic Sans MS', cursive", boxShadow: '0 4px 10px rgba(0,0,0,0.3)' }}
-        >
-          Tutorial
-        </button>
       </div>
-
-      {/* Modal de tutorial */}
-      {showTutorialModal && !showMariposaTutorialModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="relative flex flex-col items-center justify-center" style={{ width: 1200, height: 1200, transform: 'translateY(4%)' }}>
-            <img
-              src={ventanaIdeasImg}
-              alt="Ventana ideas"
-              className="absolute inset-0 w-full h-full object-contain z-0 select-none pointer-events-none"
-              style={{ transform: 'scale(0.78)' }}
-              draggable={false}
-            />
-            <div className="relative z-10 w-full h-full flex flex-col items-center justify-between py-40">
-              <div className="flex flex-col items-center gap-6 mt-44">
-                <div className="flex items-center justify-center gap-12">
-                    <button
-                      className="bg-transparent p-0 m-0 border-none transition-transform hover:scale-105"
-                      onClick={() => openMariposaTutorial('color')}
-                    >
-                      <img src={mariposaImg} alt="Mariposa de color" className="w-48 h-48 object-contain" draggable={false} />
-                    </button>
-                    <button
-                      className="bg-transparent p-0 m-0 border-none transition-transform hover:scale-105"
-                      onClick={() => openMariposaTutorial('normal')}
-                    >
-                      <img src={mariposa2Img} alt="Mariposa 2" className="w-48 h-48 object-contain" draggable={false} />
-                    </button>
-                  </div>
-                <div className="flex items-center justify-center gap-10">
-                    <button
-                      className="bg-transparent p-0 m-0 border-none transition-transform hover:scale-105"
-                      onClick={() => openMariposaTutorial('maceta1')}
-                    >
-                      <img src={macetaImg} alt="Maceta" className="w-48 h-48 object-contain" draggable={false} />
-                    </button>
-                  <button
-                    className="bg-transparent p-0 m-0 border-none transition-transform hover:scale-105"
-                    onClick={() => openMariposaTutorial('maceta2')}
-                  >
-                    <img src={maceta2Img} alt="Maceta 2" className="w-48 h-48 object-contain" draggable={false} />
-                  </button>
-                  <button
-                    className="bg-transparent p-0 m-0 border-none transition-transform hover:scale-105"
-                    onClick={() => openMariposaTutorial('portaColores')}
-                  >
-                    <img src={portaColoresImg} alt="Porta colores" className="w-48 h-48 object-contain" draggable={false} />
-                  </button>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowTutorialModal(false)}
-                className="mb-48 px-8 py-3 rounded-xl font-extrabold text-lg transition-transform hover:scale-105 bg-blue-600 text-white border-2 border-blue-800"
-                style={{ fontFamily: "'Comic Sans MS', cursive" }}
-              >
-                Cerrar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Ventana tutorial mariposa con pasos */}
       {showMariposaTutorialModal && (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50">
           <div className="relative z-10 w-full h-full flex flex-col items-center justify-center gap-10 py-16">
-              <img
-                src={
-                  mariposaTutorialMode === 'maceta1'
-                    ? TUTORIAL_MACETA1_STEPS[mariposaTutorialStep]
-                    : mariposaTutorialMode === 'maceta2'
-                    ? TUTORIAL_MACETA2_STEPS[mariposaTutorialStep]
-                    : mariposaTutorialMode === 'portaColores'
-                    ? TUTORIAL_PORTA_COLORES_STEPS[mariposaTutorialStep]
-                    : mariposaTutorialMode === 'color'
-                    ? TUTORIAL_MARIPOSA_COLOR_STEPS[mariposaTutorialStep]
-                    : TUTORIAL_MARIPOSA_STEPS[mariposaTutorialStep]
-                }
-                alt={
-                  mariposaTutorialMode === 'maceta1'
-                    ? `Tutorial maceta 1 parte ${mariposaTutorialStep + 1}`
-                    : mariposaTutorialMode === 'maceta2'
-                    ? `Tutorial maceta de gato parte ${mariposaTutorialStep + 1}`
-                    : mariposaTutorialMode === 'portaColores'
-                    ? `Tutorial porta colores parte ${mariposaTutorialStep + 1}`
-                    : mariposaTutorialMode === 'color'
-                    ? `Tutorial mariposa de color parte ${mariposaTutorialStep + 1}`
-                    : `Tutorial mariposa 2 parte ${mariposaTutorialStep + 1}`
-                }
-                className="w-[8000px] max-w-[95vw] h-[5000px] max-h-[80vh] object-contain select-none"
-                draggable={false}
-              />
+            <img
+              src={
+                mariposaTutorialMode === 'maceta1'
+                  ? TUTORIAL_MACETA1_STEPS[mariposaTutorialStep]
+                  : mariposaTutorialMode === 'maceta2'
+                  ? TUTORIAL_MACETA2_STEPS[mariposaTutorialStep]
+                  : mariposaTutorialMode === 'portaColores'
+                  ? TUTORIAL_PORTA_COLORES_STEPS[mariposaTutorialStep]
+                  : mariposaTutorialMode === 'color'
+                  ? TUTORIAL_MARIPOSA_COLOR_STEPS[mariposaTutorialStep]
+                  : TUTORIAL_MARIPOSA_STEPS[mariposaTutorialStep]
+              }
+              alt={
+                mariposaTutorialMode === 'maceta1'
+                  ? `Tutorial maceta 1 parte ${mariposaTutorialStep + 1}`
+                  : mariposaTutorialMode === 'maceta2'
+                  ? `Tutorial maceta de gato parte ${mariposaTutorialStep + 1}`
+                  : mariposaTutorialMode === 'portaColores'
+                  ? `Tutorial porta colores parte ${mariposaTutorialStep + 1}`
+                  : mariposaTutorialMode === 'color'
+                  ? `Tutorial mariposa de color parte ${mariposaTutorialStep + 1}`
+                  : `Tutorial mariposa 2 parte ${mariposaTutorialStep + 1}`
+              }
+              className="w-[8000px] max-w-[95vw] h-[5000px] max-h-[80vh] object-contain select-none"
+              draggable={false}
+            />
 
-              <div className="flex items-center justify-center gap-6">
+            <div className="flex items-center justify-center gap-6 -translate-y-3 md:-translate-y-4">
+              <button
+                onClick={() => {
+                  if (mariposaTutorialStep === 0) {
+                    setShowMariposaTutorialModal(false);
+                    navigate('/game/manualidades/play');
+                    return;
+                  }
+                  setMariposaTutorialStep(prev => Math.max(prev - 1, 0));
+                }}
+                className="px-8 py-3 rounded-xl font-extrabold text-lg transition-transform hover:scale-105 bg-blue-600 text-white border-2 border-blue-800"
+                style={{ fontFamily: "'Comic Sans MS', cursive" }}
+              >
+                Detras
+              </button>
+              {(mariposaTutorialMode === 'normal' && mariposaTutorialStep === TUTORIAL_MARIPOSA_STEPS.length - 1) ? (
                 <button
                   onClick={() => {
-                    if (mariposaTutorialStep === 0) {
-                      setShowMariposaTutorialModal(false);
-                      setShowTutorialModal(true);
-                      return;
-                    }
-                    setMariposaTutorialStep(prev => Math.max(prev - 1, 0));
+                    setShowMariposaTutorialModal(false);
+                    setMariposa2CorteCompleto(false);
+                    setMariposa2CasiLista(false);
+                    setMariposa2Finalizada(false);
+                    setMariposa2FinalColor(null);
+                    setShowFinalizarPinturaModal(false);
+                    setShowPremioManualidades1Modal(false);
+                    setMariposa2Terminada(false);
+                    setShowPintarMariposaAnim(false);
+                    setShowTijeraPicandoAnim(false);
+                    setSelectedPincelColor('default');
+                    setShowPincelColorModal(false);
+                    setPincelPinturaOverlapLocked(false);
+                    setPincelMariposaOverlapLocked(false);
+                    setShowMariposa2Ruta(true);
                   }}
-                  className="px-8 py-3 rounded-xl font-extrabold text-lg transition-transform hover:scale-105 bg-blue-600 text-white border-2 border-blue-800"
+                  className="px-8 py-3 rounded-xl font-extrabold text-lg transition-transform hover:scale-105 bg-green-600 text-white border-2 border-green-800"
                   style={{ fontFamily: "'Comic Sans MS', cursive" }}
                 >
-                  Detras
+                  Comenzar
                 </button>
-                {(mariposaTutorialMode === 'normal' && mariposaTutorialStep === TUTORIAL_MARIPOSA_STEPS.length - 1) ? (
-                  <button
-                    onClick={() => {
-                      setShowMariposaTutorialModal(false);
-                      setMariposa2CorteCompleto(false);
-                      setMariposa2CasiLista(false);
-                      setMariposa2Finalizada(false);
-                      setMariposa2FinalColor(null);
-                      setShowFinalizarPinturaModal(false);
-                      setShowPremioManualidades1Modal(false);
-                      setMariposa2Terminada(false);
-                      setShowPintarMariposaAnim(false);
-                      setShowTijeraPicandoAnim(false);
-                      setSelectedPincelColor('default');
-                      setShowPincelColorModal(false);
-                      setPincelPinturaOverlapLocked(false);
-                      setPincelMariposaOverlapLocked(false);
-                      setShowMariposa2Ruta(true);
-                    }}
-                    className="px-8 py-3 rounded-xl font-extrabold text-lg transition-transform hover:scale-105 bg-green-600 text-white border-2 border-green-800"
-                    style={{ fontFamily: "'Comic Sans MS', cursive" }}
-                  >
-                    Comenzar
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => setMariposaTutorialStep(prev => Math.min(prev + 1, TUTORIAL_MARIPOSA_STEPS.length - 1))}
-                    disabled={mariposaTutorialStep === TUTORIAL_MARIPOSA_STEPS.length - 1}
-                    className="px-8 py-3 rounded-xl font-extrabold text-lg transition-transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed bg-green-600 text-white border-2 border-green-800"
-                    style={{ fontFamily: "'Comic Sans MS', cursive" }}
-                  >
-                    Adelante
-                  </button>
-                )}
-              </div>
-          </div>
-        </div>
-      )}
-
-      {/* Ruta Mariposa 2: mensaje superior */}
-      {showMariposa2Ruta && (
-        <div className="absolute top-0 left-0 w-full z-50">
-          <div className="flex flex-col items-center gap-2">
-            <div className="bg-yellow-200 text-brown-900 font-extrabold text-2xl md:text-3xl px-8 py-4 rounded-b-2xl shadow-lg border-b-4 border-yellow-400 mt-2" style={{ fontFamily: "'Comic Sans MS', cursive" }}>
-              Manualidad mariposa de rollos de papel
+              ) : (
+                <button
+                  onClick={() => setMariposaTutorialStep(prev => Math.min(prev + 1, TUTORIAL_MARIPOSA_STEPS.length - 1))}
+                  disabled={mariposaTutorialStep === TUTORIAL_MARIPOSA_STEPS.length - 1}
+                  className="px-8 py-3 rounded-xl font-extrabold text-lg transition-transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed bg-green-600 text-white border-2 border-green-800"
+                  style={{ fontFamily: "'Comic Sans MS', cursive" }}
+                >
+                  Adelante
+                </button>
+              )}
             </div>
-            {mariposa2CorteCompleto && !showPintaMariposaMsg && (
-              <div className="bg-white/95 text-amber-900 font-extrabold text-base md:text-xl px-6 py-3 rounded-xl shadow-lg border-2 border-amber-400" style={{ fontFamily: "'Comic Sans MS', cursive" }}>
-                Ahora une las piezzas con la pega
-              </div>
-            )}
-            {showPintaMariposaMsg && (
-              <div className="bg-white/95 text-green-800 font-extrabold text-base md:text-xl px-6 py-3 rounded-xl shadow-lg border-2 border-green-400" style={{ fontFamily: "'Comic Sans MS', cursive" }}>
-                Ahora pinta la mariposa
-              </div>
-            )}
           </div>
-          <button
-            onClick={() => {
-              setShowPintaMariposaMsg(false);
-              resetMesaYVolverInicioManualidades();
-            }}
-            className="absolute top-4 right-8 px-8 py-3 rounded-xl font-extrabold text-lg transition-transform hover:scale-105 bg-blue-600 text-white border-2 border-blue-800 shadow-lg"
-            style={{ fontFamily: "'Comic Sans MS', cursive" }}
-          >
-            Regresar
-          </button>
         </div>
       )}
       {/* Mesa de trabajo como referencia visual */}

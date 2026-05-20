@@ -167,7 +167,9 @@ const RecyclingGame = () => {
   const [currentLevelIndex, setCurrentLevelIndex] = useState(0);
   const [items, setItems] = useState<FloatingItem[]>(() => buildAllItems(LEVEL_TARGETS[0]));
   const [score, setScore] = useState(0);
+  const [trashCounter, setTrashCounter] = useState(0);
   const [cleaned, setCleaned] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null);
   const [gameOver, setGameOver] = useState(false);
   const [levelComplete, setLevelComplete] = useState<LevelCompleteState | null>(null);
@@ -178,6 +180,8 @@ const RecyclingGame = () => {
   const lastFrameTimeRef = useRef(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const musicStartedRef = useRef(false);
+  const pauseStartedAtRef = useRef<number | null>(null);
+  const wasMusicPlayingBeforePauseRef = useRef(false);
   const dragRef = useRef<{ id: number; offsetX: number; offsetY: number } | null>(null);
   const dragFrameRef = useRef<number | null>(null);
   const pendingDragPosRef = useRef<{ x: number; y: number } | null>(null);
@@ -186,6 +190,19 @@ const RecyclingGame = () => {
   });
   const currentTarget = LEVEL_TARGETS[currentLevelIndex];
   const isLastLevel = currentLevelIndex === LEVEL_TARGETS.length - 1;
+  const levelBadgeText = currentLevelIndex === 0
+    ? 'Nivel 1'
+    : currentLevelIndex === 1
+      ? 'Nivel 2'
+      : 'Nivel 3';
+
+  useEffect(() => {
+    // Keep counter aligned with removed items in case events happen out of order.
+    const removedCount = items.filter(item => item.removed).length;
+    if (removedCount !== cleaned) {
+      setCleaned(removedCount);
+    }
+  }, [items, cleaned]);
 
   const startBackgroundMusic = useCallback(() => {
     if (musicStartedRef.current) return;
@@ -196,6 +213,33 @@ const RecyclingGame = () => {
       musicStartedRef.current = false;
     });
   }, []);
+
+  const togglePause = useCallback(() => {
+    setIsPaused(prev => !prev);
+  }, []);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+
+    if (isPaused) {
+      pauseStartedAtRef.current = Date.now();
+      wasMusicPlayingBeforePauseRef.current = Boolean(audio && !audio.paused);
+      audio?.pause();
+      dragRef.current = null;
+      return;
+    }
+
+    if (pauseStartedAtRef.current !== null) {
+      const pausedMs = Date.now() - pauseStartedAtRef.current;
+      startTimeRef.current += pausedMs;
+      pauseStartedAtRef.current = null;
+    }
+
+    if (wasMusicPlayingBeforePauseRef.current) {
+      audio?.play().catch(() => {});
+    }
+    wasMusicPlayingBeforePauseRef.current = false;
+  }, [isPaused]);
 
   useEffect(() => {
     const audio = new Audio(riverMusic);
@@ -256,6 +300,7 @@ const RecyclingGame = () => {
     if (!levelComplete || levelComplete.isFinal) return;
     const nextLevelIndex = currentLevelIndex + 1;
     setCurrentLevelIndex(nextLevelIndex);
+    setTrashCounter(0);
     setCleaned(0);
     setFeedback(null);
     setLevelComplete(null);
@@ -296,7 +341,7 @@ const RecyclingGame = () => {
 
   // Animation loop
   useEffect(() => {
-    if (gameOver || levelComplete || showPrizePreview) return;
+    if (gameOver || levelComplete || showPrizePreview || isPaused) return;
     const animate = (timestamp: number) => {
       // 30 FPS para reducir carga cuando hay muchas basuras visibles
       if (timestamp - lastFrameTimeRef.current < 33) {
@@ -385,7 +430,7 @@ const RecyclingGame = () => {
       }
       pendingDragPosRef.current = null;
     };
-  }, [gameOver, levelComplete, showPrizePreview]);
+  }, [gameOver, levelComplete, showPrizePreview, isPaused]);
 
   const checkDrop = useCallback((itemId: number, clientX: number, clientY: number) => {
     const item = items.find(i => i.id === itemId);
@@ -404,6 +449,7 @@ const RecyclingGame = () => {
     if (droppedOnBin) {
       const isCorrect = item.bin === droppedOnBin;
       if (isCorrect) {
+        setTrashCounter(prev => prev + 1);
         setCleaned(prev => prev + 1);
         setScore(prev => prev + 100);
         setFeedback('correct');
@@ -425,7 +471,7 @@ const RecyclingGame = () => {
 
   // Mouse handlers
   const handleMouseDown = (e: React.MouseEvent, itemId: number) => {
-    if (levelComplete || showPrizePreview) return;
+    if (levelComplete || showPrizePreview || isPaused) return;
     startBackgroundMusic();
     e.preventDefault();
     const container = containerRef.current;
@@ -464,7 +510,7 @@ const RecyclingGame = () => {
 
   // Touch handlers
   const handleTouchStart = (e: React.TouchEvent, itemId: number) => {
-    if (levelComplete || showPrizePreview) return;
+    if (levelComplete || showPrizePreview || isPaused) return;
     startBackgroundMusic();
     const touch = e.touches[0];
     const container = containerRef.current;
@@ -512,7 +558,7 @@ const RecyclingGame = () => {
             🎉 ¡Río Limpio!
           </h2>
           <div className="text-6xl my-4">🏆</div>
-          <p className="text-xl font-bold mb-2">Limpiaste: {cleaned}/{currentTarget}</p>
+          <p className="text-xl font-bold mb-2">Basura en contenedores: {trashCounter}</p>
           <p className="text-2xl font-extrabold mb-6">
             Puntuación: <span style={{ color: score >= 0 ? 'hsl(145,60%,35%)' : 'hsl(0,70%,50%)' }}>{score}</span>
           </p>
@@ -545,38 +591,45 @@ const RecyclingGame = () => {
     >
       {/* Top HUD */}
       <div className="absolute top-2 left-2 right-2 z-20 flex items-start justify-between">
-        {/* Left side: Back button + Progress indicator */}
-        <div className="flex items-center gap-3">
+        {/* Left side: Back button + counters */}
+        <div className="flex items-center gap-2 md:gap-3 flex-wrap">
           <button onClick={() => navigate('/game/reciclaje/intro')} className="w-12 h-12 rounded-full flex items-center justify-center shadow-lg shrink-0"
             style={{ background: 'linear-gradient(180deg, hsl(30,90%,55%), hsl(30,80%,40%))', color: 'white', border: '3px solid hsl(30,70%,30%)' }}>
             <ArrowLeft className="w-6 h-6" />
           </button>
 
-          {/* Score indicator - Limpiando el rio */}
-          <div className="bg-white/90 rounded-lg px-4 py-3 shadow-lg">
-            <div className="flex items-center gap-3">
-              <span className="text-xl md:text-2xl font-extrabold whitespace-nowrap" style={{ color: 'hsl(215,70%,35%)', fontFamily: "'Comic Sans MS', cursive" }}>
-                Limpiando el rio
+          <div className="rounded-lg px-3 md:px-4 py-2 md:py-3 shadow-lg" style={{ background: 'hsl(160, 70%, 72%)' }}>
+            <div className="flex items-center gap-2">
+              <span className="text-base md:text-lg font-extrabold" style={{ color: 'hsl(0,0%,10%)', fontFamily: "'Comic Sans MS', cursive" }}>
+                Basura
               </span>
-              <span className="text-2xl md:text-3xl font-extrabold" style={{ color: 'hsl(0,0%,10%)', fontFamily: "'Comic Sans MS', cursive" }}>
-                {cleaned}/{currentTarget}
+              <span className="text-lg md:text-xl" aria-hidden="true">🗑️</span>
+              <span className="text-lg md:text-xl font-extrabold" style={{ color: 'hsl(0,0%,10%)', fontFamily: "'Comic Sans MS', cursive" }}>
+                {trashCounter}
+              </span>
+            </div>
+          </div>
+
+          <div className="rounded-lg px-3 md:px-4 py-2 md:py-3 shadow-lg" style={{ background: 'hsl(48, 100%, 70%)' }}>
+            <div className="flex items-center gap-2">
+              <span className="text-base md:text-lg font-extrabold" style={{ color: 'hsl(0,0%,10%)', fontFamily: "'Comic Sans MS', cursive" }}>
+                Puntos
+              </span>
+              <span className="text-lg md:text-xl" aria-hidden="true">⭐</span>
+              <span className="text-lg md:text-xl font-extrabold" style={{ color: 'hsl(0,0%,10%)', fontFamily: "'Comic Sans MS', cursive" }}>
+                {score}
               </span>
             </div>
           </div>
         </div>
 
-        {/* Right side: score only (sin imagen) */}
-        <div className="rounded-lg px-4 py-3 shadow-lg shrink-0" style={{ background: 'hsl(48, 100%, 70%)' }}>
-          <div className="flex items-center gap-2">
-            <span className="text-lg md:text-xl font-extrabold" style={{ color: 'hsl(0,0%,10%)', fontFamily: "'Comic Sans MS', cursive" }}>
-              Puntos
-            </span>
-            <span className="text-xl md:text-2xl" aria-hidden="true">⭐</span>
-            <span className="text-xl md:text-2xl font-extrabold" style={{ color: 'hsl(0,0%,10%)', fontFamily: "'Comic Sans MS', cursive" }}>
-              {score}
-            </span>
-          </div>
-        </div>
+        <button
+          onClick={togglePause}
+          className="px-4 py-2 rounded-lg font-extrabold shadow-lg shrink-0"
+          style={{ background: 'hsl(210, 80%, 60%)', color: 'white', border: '3px solid hsl(210, 65%, 40%)', fontFamily: "'Comic Sans MS', cursive" }}
+        >
+          {isPaused ? 'Reanudar' : 'Pausa'}
+        </button>
       </div>
 
       {/* Feedback with capybara */}
@@ -600,6 +653,14 @@ const RecyclingGame = () => {
                 </>
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {isPaused && (
+        <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/35 pointer-events-none">
+          <div className="px-6 py-4 rounded-2xl text-2xl md:text-3xl font-extrabold text-white" style={{ background: 'rgba(0,0,0,0.55)', fontFamily: "'Comic Sans MS', cursive" }}>
+            Juego en pausa
           </div>
         </div>
       )}
@@ -704,7 +765,7 @@ const RecyclingGame = () => {
         onClick={() => setShowPrizePreview(true)}
         className="absolute bottom-4 left-4 z-20 px-4 py-2 rounded-xl font-extrabold text-lg transition-transform hover:scale-105"
         style={{ background: 'hsl(48,95%,55%)', color: 'hsl(0,0%,10%)', border: '3px solid hsl(30,70%,35%)', fontFamily: "'Comic Sans MS', cursive", boxShadow: '0 4px 10px rgba(0,0,0,0.3)' }}>
-        Nivel {currentLevelIndex + 1}
+        {levelBadgeText}
       </button>
 
       {/* Bins at bottom - large, matching reference */}
