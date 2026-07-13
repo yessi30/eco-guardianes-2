@@ -162,9 +162,6 @@ const GameMap = () => {
         style={mapPositions.empathySchool}
       >
         <img src={escuelaImg} alt="Empatía Animal" className="w-full drop-shadow-xl" />
-        {state.completedLevels.includes('empatia') && (
-          <div className="absolute -top-2 -right-2 text-2xl">✅</div>
-        )}
       </button>
 
       {/* Back to School icon (Manualidades) — top-right area */}
@@ -174,9 +171,6 @@ const GameMap = () => {
         style={mapPositions.recyclingSchool}
       >
         <img src={liceoImg} alt="Mundo Manualidades" className="w-full drop-shadow-xl" style={{ filter: 'hue-rotate(-20deg)' }} />
-        {state.completedLevels.includes('manualidades') && (
-          <div className="absolute -top-2 -right-2 text-2xl">✅</div>
-        )}
       </button>
 
       {/* Fishing boy (Guardianes del Río) — center-right on river */}
@@ -195,9 +189,6 @@ const GameMap = () => {
         style={mapPositions.cultivationField}
       >
         <img src={cornFieldImg} alt="Mundo Cultivo" className="w-full drop-shadow-lg" />
-        {state.completedLevels.includes('cultivo') && (
-          <div className="absolute -top-2 -right-2 text-2xl">✅</div>
-        )}
       </button>
 
       {/* Capybara mascot — bottom center */}

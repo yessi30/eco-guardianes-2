@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import gameBg from '@/assets/game-bg-river.png';
@@ -10,13 +10,37 @@ import info5 from '@/assets/info 5.png';
 import info6 from '@/assets/info 6.png';
 import info7 from '@/assets/info 7.png';
 import info8 from '@/assets/info 8.png';
+import juegoRio1Audio from '@/assets/juego rio 1.m4a';
+import juegoRio2Audio from '@/assets/juego rio 2.m4a';
+import juegoRio3Audio from '@/assets/juego rio 3.m4a';
+import juegoRio4Audio from '@/assets/juego rio 4.m4a';
+import juegoRio5Audio from '@/assets/juego rio 5.m4a';
+import juegoRio6Audio from '@/assets/juego rio 6.m4a';
+import juegoRio7Audio from '@/assets/juego rio 7.m4a';
+import juegoRio8Audio from '@/assets/juego rio 8.m4a';
 
 const infoSlides = [info1, info2, info3, info4, info5, info6, info7, info8];
+const rioSlideAudios = [juegoRio1Audio, juegoRio2Audio, juegoRio3Audio, juegoRio4Audio, juegoRio5Audio, juegoRio6Audio, juegoRio7Audio, juegoRio8Audio];
 
 const RecyclingIntro = () => {
   const navigate = useNavigate();
   const [slideIndex, setSlideIndex] = useState(0);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const slide = infoSlides[slideIndex];
+
+  useEffect(() => {
+    if (!audioRef.current) return;
+
+    const currentAudio = rioSlideAudios[slideIndex];
+
+    if (audioRef.current.src !== new URL(currentAudio, window.location.href).href) {
+      audioRef.current.src = currentAudio;
+      audioRef.current.load();
+    }
+
+    audioRef.current.currentTime = 0;
+    audioRef.current.play().catch(() => {});
+  }, [slideIndex]);
 
   return (
     <div
@@ -28,6 +52,8 @@ const RecyclingIntro = () => {
         backgroundRepeat: 'no-repeat',
       }}
     >
+      <audio ref={audioRef} preload="auto" style={{ display: 'none' }} />
+
       {/* Back button */}
       <button onClick={() => navigate('/map')} className="absolute top-4 left-4 z-20 w-12 h-12 rounded-full flex items-center justify-center"
         style={{ background: 'hsl(var(--game-success))', color: 'white' }}>

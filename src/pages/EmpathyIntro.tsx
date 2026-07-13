@@ -1,60 +1,104 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
+import fondoEmpatiaAnimalImg from '@/assets/fondo empatia animal.png';
+import empatia1Img from '@/assets/empatia 1.png';
+import empatia2Img from '@/assets/empatia 2.png';
+import empatia3Img from '@/assets/empatia 3.png';
+import animales1Audio from '@/assets/animales 1.m4a';
+import animales2Audio from '@/assets/animales 2.m4a';
+import animales3Audio from '@/assets/animales 3.m4a';
 
-const slides = [
-  {
-    title: '❤️ Empatía Animal',
-    text: 'En este mundo encontrarás animales que necesitan tu ayuda. Deberás escuchar lo que te dicen y elegir la respuesta más empática y responsable.',
-  },
-  {
-    title: '¿Cómo jugar?',
-    text: '1. Un animal te contará su situación.\n2. Tendrás 3 opciones de respuesta.\n3. La respuesta empática te dará ❤️ corazones.\n4. Las respuestas negativas te restarán vidas.',
-  },
-  {
-    title: '¡A ayudar!',
-    text: 'Tienes 3 vidas (💚). Si pierdes todas, el juego termina. ¡Gana todos los corazones posibles y demuestra tu empatía!',
-  },
-];
+const slides = [empatia1Img, empatia2Img, empatia3Img];
 
 const EmpathyIntro = () => {
   const navigate = useNavigate();
   const [slideIndex, setSlideIndex] = useState(0);
-  const slide = slides[slideIndex];
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const isLastSlide = slideIndex === slides.length - 1;
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    const audioBySlide: Record<number, string> = {
+      0: animales1Audio,
+      1: animales2Audio,
+      2: animales3Audio,
+    };
+
+    const currentAudio = audioBySlide[slideIndex];
+    if (!currentAudio) {
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+      return;
+    }
+
+    audio.pause();
+    audio.currentTime = 0;
+    audio.removeAttribute('src');
+    audio.load();
+
+    window.requestAnimationFrame(() => {
+      if (!audioRef.current) return;
+      audioRef.current.src = currentAudio;
+      audioRef.current.load();
+      audioRef.current.currentTime = 0;
+      void audioRef.current.play().catch(() => {});
+    });
+  }, [slideIndex]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[hsl(340,50%,65%)] via-[hsl(320,40%,55%)] to-[hsl(280,35%,40%)] flex flex-col relative overflow-hidden">
+    <div
+      className="min-h-screen w-full relative overflow-hidden"
+      style={{
+        backgroundImage: `url(${fondoEmpatiaAnimalImg})`,
+        backgroundPosition: 'center',
+        backgroundSize: 'cover',
+        backgroundRepeat: 'no-repeat',
+      }}
+    >
+      <audio ref={audioRef} preload="auto" style={{ display: 'none' }} />
+
+      <div className="absolute inset-0 bg-black/45" />
+
       <button onClick={() => navigate('/map')} className="absolute top-4 left-4 z-20 w-12 h-12 rounded-full flex items-center justify-center"
         style={{ background: 'hsl(var(--game-success))', color: 'white' }}>
         <ArrowLeft className="w-6 h-6" />
       </button>
 
-      <div className="flex-1 flex items-center justify-center px-4 py-16">
-        <div className="modal-board text-center">
-          <h2 className="text-2xl md:text-3xl font-extrabold mb-6" style={{ color: 'hsl(340,50%,35%)' }}>
-            {slide.title}
-          </h2>
-          <p className="text-base md:text-lg leading-relaxed whitespace-pre-line text-foreground mb-8 text-left">
-            {slide.text}
-          </p>
+      <img
+        src={slides[slideIndex]}
+        alt={`Lamina de empatia ${slideIndex + 1}`}
+        className="absolute inset-0 z-10 w-full h-full object-cover pointer-events-none"
+        draggable={false}
+      />
 
-          <div className="flex justify-center gap-4 mt-4">
-            {slideIndex > 0 && (
-              <button onClick={() => setSlideIndex(i => i - 1)} className="game-button-secondary">
-                REGRESAR
-              </button>
-            )}
-            {slideIndex < slides.length - 1 ? (
-              <button onClick={() => setSlideIndex(i => i + 1)} className="game-button">
-                CONTINUAR
-              </button>
-            ) : (
-              <button onClick={() => navigate('/game/empatia/play')} className="game-button">
-                ¡JUGAR!
-              </button>
-            )}
-          </div>
-        </div>
+      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex justify-center gap-4 px-4 py-2 rounded-xl bg-transparent">
+        {slideIndex > 0 ? (
+          <button
+            type="button"
+            onClick={() => setSlideIndex((i) => Math.max(0, i - 1))}
+            className="game-button-secondary text-base md:text-lg px-6 py-2"
+          >
+            Regresar
+          </button>
+        ) : null}
+
+        <button
+          type="button"
+          onClick={() => {
+            if (isLastSlide) {
+              navigate('/game/empatia/play');
+              return;
+            }
+            setSlideIndex((i) => Math.min(slides.length - 1, i + 1));
+          }}
+          className="game-button text-base md:text-lg px-6 py-2"
+        >
+          Continuar
+        </button>
       </div>
     </div>
   );

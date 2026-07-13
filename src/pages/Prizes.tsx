@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGame } from '@/context/GameContext';
 import { ArrowLeft } from 'lucide-react';
+import contenidoPdf from '@/assets/contenido pdf.pdf';
 
 interface PrizeCard {
   image: string;
@@ -32,17 +33,17 @@ const prizeCards: PrizeCard[] = [
   {
     image: new URL('../assets/premio empantia animal 1.png', import.meta.url).href,
     name: 'Empatía Animal I',
-    unlocked: ({ completedLevels }) => completedLevels.includes('empatia'),
+    unlocked: ({ completedLevels, achievements }) => achievements.includes('empatia_prize_1') || completedLevels.includes('empatia'),
   },
   {
     image: new URL('../assets/premio empantia animal 2.png', import.meta.url).href,
     name: 'Empatía Animal II',
-    unlocked: ({ achievements }) => achievements.includes('perfect_empathy'),
+    unlocked: ({ achievements }) => achievements.includes('empatia_prize_2') || achievements.includes('perfect_empathy'),
   },
   {
     image: new URL('../assets/premio empantia animal 3.png', import.meta.url).href,
     name: 'Empatía Animal III',
-    unlocked: ({ completedLevels, achievements }) => completedLevels.includes('empatia') && achievements.includes('perfect_empathy'),
+    unlocked: ({ completedLevels, achievements }) => achievements.includes('empatia_prize_3') || (completedLevels.includes('empatia') && achievements.includes('perfect_empathy')),
   },
   {
     image: new URL('../assets/premio siembra 1.png', import.meta.url).href,
@@ -77,6 +78,9 @@ const Prizes = () => {
   const navigate = useNavigate();
   const { state } = useGame();
   const [pageIndex, setPageIndex] = useState(0);
+  const openContenidoPdf = () => {
+    window.open(contenidoPdf, '_blank', 'noopener,noreferrer');
+  };
   const allWorldsCompleted = ['reciclaje', 'empatia', 'cultivo'].every(level => state.completedLevels.includes(level));
 
   const pages = [
@@ -92,12 +96,33 @@ const Prizes = () => {
       {/* Header */}
       <div className="flex items-center justify-between p-4 relative z-10"
         style={{ background: 'hsl(var(--game-header))', borderBottom: '4px solid hsl(145,50%,25%)' }}>
-        <div className="score-badge">⭐ {state.totalScore}</div>
+        <button
+          type="button"
+          onClick={() => navigate('/prizes/estrellas')}
+          className="score-badge"
+          aria-label="Ir a premios por estrellas"
+        >
+          ⭐ {state.totalScore}
+        </button>
         <h1 className="text-3xl font-extrabold text-primary-foreground">Premios</h1>
-        <div className="flex gap-2">
-          {[1, 2, 3].map(i => (
-            <div key={i} className="w-4 h-4 rounded-full bg-primary-foreground opacity-80" />
-          ))}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={openContenidoPdf}
+            className="rounded-full px-3 py-1.5 text-xs md:text-sm font-extrabold"
+            style={{ background: 'hsl(45,90%,55%)', color: 'hsl(145,35%,22%)' }}
+          >
+            Contenido
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('/map')}
+            className="w-12 h-12 rounded-full flex items-center justify-center"
+            style={{ background: 'hsl(var(--game-success))', color: 'white' }}
+            aria-label="Volver al mapa"
+          >
+            <ArrowLeft className="w-6 h-6" />
+          </button>
         </div>
       </div>
 
@@ -113,7 +138,7 @@ const Prizes = () => {
               });
 
               return (
-              <div key={prize.image} className="w-full max-w-[220px]">
+              <div key={prize.image} className="w-full max-w-[280px]">
                 <img
                   src={prize.image}
                   alt={`Premio ${pageIndex * FIRST_PAGE_COUNT + index + 1}`}
